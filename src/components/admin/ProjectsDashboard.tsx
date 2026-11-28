@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ExternalLink, Plus } from "lucide-react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { slugify } from "@/lib/mappers";
 import { publicImageUrl } from "@/lib/supabase/config";
@@ -75,7 +76,7 @@ export function ProjectsDashboard() {
             <p className="mt-1 text-sm text-slate-400">Cada proyecto es un tour 360 con sus lotes y su propio enlace.</p>
           </div>
           <button onClick={() => setCreating(true)} className="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-400">
-            + Nuevo proyecto
+            <Plus className="mr-1 inline h-4 w-4 align-[-3px]" /> Nuevo proyecto
           </button>
         </div>
 
@@ -181,7 +182,7 @@ function ProjectCard({ p }: { p: Row }) {
               target="_blank"
               className="flex-1 rounded-lg bg-white/5 px-3 py-2 text-center text-sm font-medium text-white hover:bg-white/10"
             >
-              Ver tour ↗
+              Ver tour <ExternalLink className="ml-1 inline h-3.5 w-3.5 align-[-2px]" />
             </a>
           ) : (
             <span className="flex-1 text-center text-xs text-slate-500">Publícalo en Ajustes</span>

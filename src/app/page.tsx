@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { getPublishedTours } from "@/lib/data";
 import { WhatsIcon } from "@/components/pano/LotCard";
 import { HeroArt } from "@/components/landing/HeroArt";
@@ -154,7 +155,7 @@ export default async function Home() {
                         {t.total ? `${t.available} de ${t.total} lotes disponibles` : "Recorrido 360"}
                       </p>
                       <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-sky-400 group-hover:gap-2 transition-all">
-                        Recorrer <span aria-hidden>→</span>
+                        Recorrer <ArrowRight className="h-4 w-4" />
                       </span>
                     </div>
                   </Link>
