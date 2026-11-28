@@ -101,6 +101,8 @@ export class PanoEngine {
   private down: { x: number; y: number; t: number } | null = null;
   private hits: Hit[] = [];
   private destroyed = false;
+  private resizeObs: ResizeObserver | null = null;
+  private portrait = false;
 
   scenes: Scene[] = [];
   cur: string | null = null;
@@ -124,10 +126,42 @@ export class PanoEngine {
     this.pano.addEventListener("pointerdown", this.onDown, true);
     this.pano.addEventListener("pointerup", this.onUp, true);
     this.raf = requestAnimationFrame(this.frame);
+    this.portrait = this.isPortrait();
+    this.resizeObs = new ResizeObserver(() => this.onResize());
+    this.resizeObs.observe(root);
+  }
+
+  /* ---------- Ajuste para pantallas verticales (celular) ----------
+     El zoom guardado (hfov) es el ancho de visión en grados. En un celular vertical
+     ese mismo ancho estira mucho la imagen hacia arriba y abajo y hace que gire muy
+     rápido, así que lo convertimos para que la altura de visión quede cómoda. */
+  private isPortrait() {
+    const W = this.root.clientWidth, H = this.root.clientHeight;
+    return W > 0 && H > W * 1.05;
+  }
+  private fitHfov(base: number) {
+    const W = this.root.clientWidth, H = this.root.clientHeight;
+    if (!W || !H || H <= W) return base;
+    const v = Math.min(base, 85) * R;
+    return Math.max(35, (2 * Math.atan(Math.tan(v / 2) * (W / H))) / R);
+  }
+  /** Inverso de fitHfov: guarda la vista en el formato de escritorio. */
+  private baseHfov(h: number) {
+    const W = this.root.clientWidth, H = this.root.clientHeight;
+    if (!W || !H || H <= W) return h;
+    return Math.min(120, (2 * Math.atan(Math.tan((h * R) / 2) * (H / W))) / R);
+  }
+  private onResize() {
+    const p = this.isPortrait();
+    if (p === this.portrait || !this.viewer) return;
+    this.portrait = p;
+    const s = this.scene(this.cur);
+    if (s) this.viewer.setHfov(this.fitHfov(s.view.hfov), false);
   }
 
   destroy() {
     this.destroyed = true;
+    this.resizeObs?.disconnect();
     cancelAnimationFrame(this.raf);
     this.pano.removeEventListener("pointerdown", this.onDown, true);
     this.pano.removeEventListener("pointerup", this.onUp, true);
@@ -172,14 +206,16 @@ export class PanoEngine {
         vOffset: 0,
         pitch: s.view.pitch,
         yaw: s.view.yaw,
-        hfov: s.view.hfov,
+        hfov: this.fitHfov(s.view.hfov),
+        minHfov: 30,
+        maxHfov: 120,
         autoLoad: true,
-        showFullscreenCtrl: true,
+        showFullscreenCtrl: false,
       };
     }
     const pannellum = (window as any).pannellum;
     this.viewer = pannellum.viewer(this.pano, {
-      default: { firstScene: start, sceneFadeDuration: 700, autoLoad: true, crossOrigin: "anonymous" },
+      default: { firstScene: start, sceneFadeDuration: 700, autoLoad: true, crossOrigin: "anonymous", friction: 0.2 },
       scenes,
     });
     this.viewer.on("scenechange", (id: string) => {
@@ -187,6 +223,7 @@ export class PanoEngine {
       this.events.onSceneChange?.(id);
     });
     this.cur = start;
+    this.portrait = this.isPortrait();
     this.events.onSceneChange?.(start);
   }
 
@@ -203,7 +240,7 @@ export class PanoEngine {
     return {
       pitch: +this.viewer.getPitch().toFixed(2),
       yaw: +this.viewer.getYaw().toFixed(2),
-      hfov: +this.viewer.getHfov().toFixed(1),
+      hfov: +this.baseHfov(this.viewer.getHfov()).toFixed(1),
     };
   }
 

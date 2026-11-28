@@ -10,6 +10,7 @@ import { STATUS, type Lot, type LotRow, type LotStatus, type Project, type Proje
 import { PanoEngine, lotCenter, type Hit, type Mode } from "@/components/pano/engine";
 import { LotCard } from "@/components/pano/LotCard";
 import { Legend } from "@/components/pano/Legend";
+import { FullscreenButton } from "@/components/pano/FullscreenButton";
 import { AdminHeader } from "./AdminHeader";
 
 type SaveState = "saved" | "dirty" | "saving" | "error";
@@ -86,6 +87,7 @@ export function ProjectEditor({ id }: { id: string }) {
   const [viewSaved, setViewSaved] = useState(false);
 
   const box = useRef<HTMLDivElement>(null);
+  const shell = useRef<HTMLDivElement>(null);
   const engine = useRef<PanoEngine | null>(null);
   const goTo = useRef<string | null>(null);
   const ver = useRef(0);
@@ -753,7 +755,7 @@ export function ProjectEditor({ id }: { id: string }) {
         </aside>
 
         {/* Visor */}
-        <div className="relative min-h-0 flex-1 bg-black">
+        <div ref={shell} className="relative min-h-0 flex-1 bg-black">
           <div ref={box} className="pano-box absolute inset-0" />
           <div className="pointer-events-none absolute inset-0">
             {!scenes.length && (
@@ -769,6 +771,7 @@ export function ProjectEditor({ id }: { id: string }) {
                 {hint}
               </div>
             )}
+            {scenes.length > 0 && <FullscreenButton target={shell} className="absolute left-3 top-[72px] z-10" />}
             <Legend scenes={scenes} />
             {showCard && selLot && mode === "ver" && (
               <LotCard
