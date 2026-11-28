@@ -3,6 +3,7 @@ import "pannellum/build/pannellum.css";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Check, CircleCheck, Crosshair, ExternalLink, Eye, ImagePlus, MapPin, Move, PencilLine, Spline, Star, Trash2, Undo2 } from "lucide-react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { BUCKET, publicImageUrl } from "@/lib/supabase/config";
 import { lotToRow, money, sceneToRow, slugify, toProject, toScenes } from "@/lib/mappers";
@@ -484,22 +485,22 @@ export function ProjectEditor({ id }: { id: string }) {
                           className={`${inputCls} py-1.5`}
                         />
                         <button title="Ver" onClick={() => engine.current?.goScene(s.id)} className={`${btnGhost} px-2`}>
-                          👁
+                          <Eye className="h-4 w-4" />
                         </button>
                         {i > 0 && (
                           <button title="Abrir el tour con esta foto" onClick={() => makeFirst(s)} className={`${btnGhost} px-2`}>
-                            ⭐
+                            <Star className="h-4 w-4" />
                           </button>
                         )}
                         <button title="Quitar" onClick={() => removeScene(s)} className={`${btnGhost} px-2`}>
-                          🗑
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
                     ))}
                   </div>
                   <div className="mt-3 flex items-end gap-2">
                     <label className={`${btnPrimary} cursor-pointer`}>
-                      + Agregar foto 360
+                      <ImagePlus className="h-4 w-4" /> Agregar foto 360
                       <input
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
@@ -528,7 +529,15 @@ export function ProjectEditor({ id }: { id: string }) {
                   </p>
                   {upload && <p className="mt-2 text-xs text-sky-300">{upload}</p>}
                   <button onClick={saveView} disabled={!scene} className={`${btnGhost} mt-3`}>
-                    {viewSaved ? "✔ Vista guardada" : "📌 Usar esta vista como inicial"}
+                    {viewSaved ? (
+                      <>
+                        <Check className="h-4 w-4" /> Vista guardada
+                      </>
+                    ) : (
+                      <>
+                        <Crosshair className="h-4 w-4" /> Usar esta vista como inicial
+                      </>
+                    )}
                   </button>
                 </Section>
 
@@ -540,10 +549,10 @@ export function ProjectEditor({ id }: { id: string }) {
                       </p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         <button onClick={finishDraw} disabled={draftCount < 3} className={btnPrimary}>
-                          ✔ Terminar
+                          <Check className="h-4 w-4" /> Terminar
                         </button>
                         <button onClick={() => engine.current?.undoPoint()} disabled={!draftCount} className={btnGhost}>
-                          ↶ Deshacer punto
+                          <Undo2 className="h-4 w-4" /> Deshacer punto
                         </button>
                         <button onClick={cancelDraw} className={btnGhost}>
                           Cancelar
@@ -552,7 +561,7 @@ export function ProjectEditor({ id }: { id: string }) {
                     </div>
                   ) : (
                     <button onClick={startDraw} disabled={!scene} className={btnPrimary}>
-                      ✏️ Dibujar lote nuevo
+                      <PencilLine className="h-4 w-4" /> Dibujar lote nuevo
                     </button>
                   )}
 
@@ -562,13 +571,13 @@ export function ProjectEditor({ id }: { id: string }) {
                       <LotFields lot={selLot} onChange={(p) => updateLot(selLot.id, p)} />
                       <div className="flex flex-wrap gap-2">
                         <button onClick={() => setMode("etiqueta")} className={btnGhost}>
-                          Mover número
+                          <Move className="h-4 w-4" /> Mover número
                         </button>
                         <button onClick={() => startRedraw(selLot.id)} className={btnGhost}>
-                          Redibujar
+                          <Spline className="h-4 w-4" /> Redibujar
                         </button>
                         <button onClick={() => deleteLot(selLot)} className={btnDanger}>
-                          Borrar
+                          <Trash2 className="h-4 w-4" /> Borrar
                         </button>
                         <button
                           onClick={() => {
@@ -577,7 +586,7 @@ export function ProjectEditor({ id }: { id: string }) {
                           }}
                           className={btnGhost}
                         >
-                          Listo
+                          <Check className="h-4 w-4" /> Listo
                         </button>
                       </div>
                     </div>
@@ -617,7 +626,7 @@ export function ProjectEditor({ id }: { id: string }) {
                         ))}
                       </select>
                       <button onClick={() => setMode("enlace")} disabled={!scene} className={`${btnGhost} shrink-0`}>
-                        📍 Poner
+                        <MapPin className="h-4 w-4" /> Poner
                       </button>
                     </div>
                   ) : (
@@ -626,7 +635,9 @@ export function ProjectEditor({ id }: { id: string }) {
                   <div className="mt-2 space-y-1">
                     {scene?.links.map((k) => (
                       <div key={k.id} className="flex items-center justify-between rounded-lg bg-white/[0.03] px-2 py-1.5 text-sm text-slate-300">
-                        <span>📍 Va a: {scenes.find((s) => s.id === k.target)?.name ?? "(foto borrada)"}</span>
+                        <span className="flex items-center gap-1.5">
+                          <MapPin className="h-3.5 w-3.5 text-sky-400" /> Va a: {scenes.find((s) => s.id === k.target)?.name ?? "(foto borrada)"}
+                        </span>
                         <button
                           onClick={() =>
                             updateScenes((ss) =>
@@ -635,7 +646,7 @@ export function ProjectEditor({ id }: { id: string }) {
                           }
                           className="px-2 text-slate-400 hover:text-red-300"
                         >
-                          🗑
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
                     ))}
@@ -740,13 +751,13 @@ export function ProjectEditor({ id }: { id: string }) {
                   </label>
                   {project.published && (
                     <a href={`/tour/${project.slug}`} target="_blank" className={`${btnGhost} mt-3`}>
-                      Ver tour publicado ↗
+                      Ver tour publicado <ExternalLink className="h-4 w-4" />
                     </a>
                   )}
                 </Section>
                 <Section title="Zona peligrosa">
                   <button onClick={deleteProject} className={btnDanger}>
-                    Borrar proyecto
+                    <Trash2 className="h-4 w-4" /> Borrar proyecto
                   </button>
                 </Section>
               </>
@@ -833,7 +844,7 @@ function SaveBadge({ state, msg, onRetry }: { state: SaveState; msg: string; onR
   const [t, c] = map[state];
   return (
     <span className={`ml-2 shrink-0 text-xs ${c}`} title={msg}>
-      {state === "saved" ? "✔ " : ""}
+      {state === "saved" && <CircleCheck className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />}
       {t}
       {state === "error" && (
         <>
